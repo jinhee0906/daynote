@@ -23,8 +23,39 @@
         <span class="brand-name">DAYNOTE</span>
         <span class="brand-sub">TODAY'S PLAN</span>
       </div>
-      <button class="today-btn" id="todayBtn" title="오늘로 이동">오늘</button>
+      <div class="header-actions">
+        <button class="sync-btn" id="syncBtn" type="button" title="동기화" aria-label="동기화 설정">
+          <span class="sync-dot" id="syncDot" data-state="off"></span>동기화
+        </button>
+        <button class="today-btn" id="todayBtn" title="오늘로 이동">오늘</button>
+      </div>
     </header>
+
+    <!-- Sync -->
+    <section class="card sync-panel hidden" id="syncPanel">
+      <div class="card-head">
+        <h2 class="card-title">PC · 휴대폰 동기화</h2>
+        <span class="count" id="syncStatus">동기화 꺼짐</span>
+      </div>
+      <div id="syncOff">
+        <p class="sync-help">처음이라면 <b>새 코드 만들기</b>를 누르고, 다른 기기에서는 그 코드를 입력하세요.</p>
+        <button type="button" class="sync-main" id="syncNew">새 코드 만들기</button>
+        <form class="sync-join" id="syncJoin" autocomplete="off">
+          <input type="text" id="syncInput" placeholder="받은 코드 입력 (XXXX-XXXX-…)" autocapitalize="characters" spellcheck="false" />
+          <button type="submit">연결</button>
+        </form>
+      </div>
+      <div id="syncOn" class="hidden">
+        <p class="sync-help">다른 기기에서 이 코드를 입력하거나, 링크를 복사해 휴대폰에서 열면 연결돼요. 코드는 비밀번호처럼 나만 알고 있어야 해요.</p>
+        <code class="sync-code" id="syncCode"></code>
+        <div class="sync-actions">
+          <button type="button" id="syncCopyCode">코드 복사</button>
+          <button type="button" id="syncCopyLink">링크 복사</button>
+          <button type="button" id="syncStop" class="danger">이 기기 동기화 끄기</button>
+        </div>
+      </div>
+      <div class="sync-msg" id="syncMsg"></div>
+    </section>
 
     <!-- Date -->
     <section class="date-bar">
@@ -88,6 +119,8 @@
     </div>
   </div>
 
+  <script src="firebase-config.js"></script>
   <script src="app.js"></script>
+  <script type="module" src="sync.js"></script>
 </body>
 </html>

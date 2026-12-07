@@ -3,7 +3,8 @@
 /* ================================================================
  * DAYNOTE - 휴대폰 앱(PWA) 로직
  * 저장 구조 (휴대폰의 localStorage, 키 앞에 "daynote:" 붙음):
- *   "YYYY-MM-DD": { memo: string, tasks: [{ id, text, completed }] }
+ *   "YYYY-MM-DD": { memo: string, tasks: [{ id, text, completed }], updatedAt: number }
+ * 동기화(sync.js)가 켜져 있으면 같은 내용을 Firebase에도 저장
  * ================================================================ */
 
 
@@ -92,6 +93,15 @@ function normalize(raw) {
   };
 }
 
+// 두 기록 합치기: 메모는 다르면 이어 붙이고, 할 일은 같은 id를 건너뜀
+function mergeRecords(a, b) {
+  const x = normalize(a), y = normalize(b);
+  const memo = !x.memo ? y.memo
+    : (y.memo && !x.memo.includes(y.memo)) ? `${x.memo}\n${y.memo}` : x.memo;
+  const ids = new Set(x.tasks.map((t) => t.id));
+  return { memo, tasks: x.tasks.concat(y.tasks.filter((t) => !ids.has(t.id))) };
+}
+
 function isEmpty(data) {
   return !data.memo.trim() && data.tasks.length === 0;
 }
@@ -102,17 +112,14 @@ async function loadDay(key) {
 
 async function saveDay() {
   const key = state.dateKey;
-  const data = { memo: state.data.memo, tasks: state.data.tasks };
+  const data = { memo: state.data.memo, tasks: state.data.tasks, updatedAt: Date.now() };
   setStatus('저장 중…', true);
   try {
-    if (isEmpty(data)) {
-      // 빈 날짜는 저장 공간을 차지하지 않도록 삭제
-      store.remove(key);
-      state.savedKeys.delete(key);
-    } else {
-      store.set(key, data);
-      state.savedKeys.add(key);
-    }
+    // 빈 날짜도 지운 시각(updatedAt)을 남겨 두어야 다른 기기에서도 지워짐
+    store.set(key, data);
+    if (isEmpty(data)) state.savedKeys.delete(key);
+    else state.savedKeys.add(key);
+    window.DaynoteSync?.push(key, data);
     setStatus('저장됨 ✓');
     if (!el.calendar.classList.contains('hidden')) renderCalendar();
   } catch (err) {
@@ -410,32 +417,74 @@ $('importFile').addEventListener('change', async (e) => {
   e.target.value = '';
   if (!file) return;
   try {
-    const parsed = JSON.parse(await file.text());
-    const keys = Object.keys(parsed).filter((k) => DATE_KEY_RE.test(k));
-    if (!keys.length) throw new Error('no data');
-    let added = 0;
-    for (const k of keys) {
-      const incoming = normalize(parsed[k]);
-      if (isEmpty(incoming)) continue;
-      const current = normalize(store.get(k));
-      // 기존 기록과 합치기: 메모는 다르면 이어 붙이고, 할 일은 같은 id를 건너뜀
-      const memo = !current.memo ? incoming.memo
-        : (incoming.memo && !current.memo.includes(incoming.memo))
-          ? `${current.memo}\n${incoming.memo}` : current.memo;
-      const ids = new Set(current.tasks.map((t) => t.id));
-      const tasks = current.tasks.concat(incoming.tasks.filter((t) => !ids.has(t.id)));
-      store.set(k, { memo, tasks });
-      added++;
-    }
-    await loadSavedKeys();
-    state.data = await loadDay(state.dateKey);
-    renderAll();
+    const added = await importRecords(JSON.parse(await file.text()));
     setStatus(`${added}일치 기록 불러옴 ✓`);
   } catch (err) {
     console.error('[DAYNOTE] 복원 실패', err);
     setStatus('올바른 백업 파일이 아니에요');
   }
 });
+
+async function importRecords(parsed) {
+    const keys = Object.keys(parsed || {}).filter((k) => DATE_KEY_RE.test(k));
+    if (!keys.length) throw new Error('no data');
+    let added = 0;
+    for (const k of keys) {
+      const incoming = normalize(parsed[k]);
+      if (isEmpty(incoming)) continue;
+      const merged = { ...mergeRecords(store.get(k), incoming), updatedAt: Date.now() };
+      store.set(k, merged);
+      window.DaynoteSync?.push(k, merged);
+      added++;
+    }
+    await loadSavedKeys();
+    state.data = await loadDay(state.dateKey);
+    renderAll();
+    return added;
+}
+
+/* ---------------- 크롬 확장에서 열렸을 때: 기존 PC 기록 옮겨 오기 ---------------- */
+window.addEventListener('message', async (e) => {
+  if (window.parent === window || e.source !== window.parent) return;
+  if (!String(e.origin).startsWith('chrome-extension://')) return;
+  if (e.data?.type !== 'daynote-import') return;
+  let added = 0;
+  try { added = await importRecords(e.data.records); } catch { /* 옮길 기록 없음 */ }
+  window.parent.postMessage({ type: 'daynote-import-done', added }, e.origin);
+  if (added) setStatus(`PC 기록 ${added}일치를 옮겼어요 ✓`);
+});
+
+/* ---------------- 다른 기기에서 온 기록 반영 (sync.js가 호출) ---------------- */
+window.DaynoteApp = {
+  getLocal(key) { return store.get(key); },
+  allLocal() {
+    const out = {};
+    for (const [k, v] of Object.entries(store.all())) if (DATE_KEY_RE.test(k)) out[k] = v;
+    return out;
+  },
+  merge: mergeRecords,
+  // remote: { memo, tasks, updatedAt }
+  applyRemote(key, remote) {
+    if (!DATE_KEY_RE.test(key)) return;
+    const local = store.get(key);
+    if ((local?.updatedAt || 0) >= (remote.updatedAt || 0)) return;
+    const data = { ...normalize(remote), updatedAt: remote.updatedAt };
+    store.set(key, data);
+    if (isEmpty(data)) state.savedKeys.delete(key); else state.savedKeys.add(key);
+    if (key === state.dateKey) {
+      const editing = document.activeElement === el.memo ||
+        document.activeElement?.classList?.contains('task-text');
+      if (!editing && !memoTimer) { state.data = normalize(data); renderAll(); return; }
+    }
+    if (!el.calendar.classList.contains('hidden')) renderCalendar();
+  },
+  // 동기화 코드가 바뀌어 다시 합친 뒤 화면 새로고침
+  async reload() {
+    await loadSavedKeys();
+    state.data = await loadDay(state.dateKey);
+    renderAll();
+  },
+};
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') checkDayChange();

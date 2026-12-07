@@ -234,3 +234,40 @@ body { -webkit-tap-highlight-color: transparent; }
 .add-btn:hover { background: var(--accent-soft); }
 .add-btn:active { background: var(--accent-soft); transform: scale(0.9); }
 @media (hover: none) { .add-btn { width: 46px; height: 46px; font-size: 30px; } }
+
+/* ================= 동기화 ================= */
+.header-actions { display: flex; gap: 6px; align-items: center; }
+.sync-btn {
+  display: flex; align-items: center; gap: 6px;
+  border: 1px solid var(--line); background: var(--paper);
+  border-radius: 999px; padding: 4px 10px; font-size: 12px;
+}
+.sync-btn:hover { border-color: var(--accent); color: var(--accent); }
+.sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #cfc6b3; }
+.sync-dot[data-state="ok"] { background: var(--accent); }
+.sync-dot[data-state="connecting"], .sync-dot[data-state="offline"] { background: #d6b46a; }
+.sync-dot[data-state="error"] { background: var(--danger); }
+.sync-help { margin: 0 0 10px; font-size: 12px; color: var(--muted); }
+.sync-main {
+  width: 100%; border: none; border-radius: 10px; padding: 9px;
+  background: var(--accent); color: #fff; font-weight: 700;
+}
+.sync-join { display: flex; gap: 6px; margin-top: 8px; }
+.sync-join input {
+  flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 10px;
+  padding: 8px 10px; font: inherit; background: #fff; text-transform: uppercase;
+}
+.sync-join button, .sync-actions button {
+  border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 12px;
+}
+.sync-join button:hover, .sync-actions button:hover { border-color: var(--accent); color: var(--accent); }
+.sync-code {
+  display: block; text-align: center; font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 15px; letter-spacing: 0.04em; background: var(--accent-soft);
+  border-radius: 10px; padding: 10px; user-select: all; word-break: break-all;
+}
+.sync-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.sync-actions .danger { color: var(--danger); margin-left: auto; }
+.sync-msg { font-size: 12px; color: var(--accent); min-height: 0; margin-top: 6px; }
+.sync-msg:empty { display: none; }
+@media (hover: none) { .sync-join input { font-size: 16px; } }
