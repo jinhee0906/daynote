@@ -218,3 +218,20 @@ body { -webkit-tap-highlight-color: transparent; }
   .cal-day { height: 38px; font-size: 14px; }
   .memo, .task-text, .add-task input { font-size: 16px; }
 }
+
+/* + 추가 버튼 */
+.add-task { padding: 6px 6px 6px 14px; }
+.add-btn {
+  flex-shrink: 0;
+  width: 36px; height: 36px;
+  border: none; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-size: 24px; font-weight: 400; line-height: 1;
+  display: grid; place-items: center;
+  padding: 0 0 2px;
+  touch-action: manipulation;
+  transition: transform 0.1s, background 0.15s;
+}
+.add-btn:hover { background: #4e6a4a; }
+.add-btn:active { transform: scale(0.92); }
+@media (hover: none) { .add-btn { width: 44px; height: 44px; font-size: 28px; } }

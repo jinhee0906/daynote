@@ -334,6 +334,7 @@ el.memo.addEventListener('blur', flushMemo);
 el.addForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const v = el.newTask.value;
+  if (!v.trim()) { el.newTask.focus(); return; } // 비어 있으면 입력칸으로 이동
   el.newTask.value = '';
   await addTask(v);
   el.newTask.focus();
