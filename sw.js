@@ -1,5 +1,5 @@
 // DAYNOTE 서비스 워커: 앱 파일을 저장해 두어 인터넷 없이도 열리게 함
-const CACHE = 'daynote-v2';
+const CACHE = 'daynote-v3';
 const FILES = [
   './', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
