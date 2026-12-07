@@ -219,21 +219,27 @@ body { -webkit-tap-highlight-color: transparent; }
   .memo, .task-text, .add-task input { font-size: 16px; }
 }
 
-/* + 추가 버튼: 기존 모양 유지, 누를 수 있게 */
+/* + 추가 버튼: 기존 모양 유지, 누를 수 있게 (선으로 그려서 정확히 가운데 정렬) */
 .add-task { gap: 4px; padding: 2px 10px 2px 2px; }
 .add-btn {
-  flex-shrink: 0;
+  position: relative; flex-shrink: 0;
   width: 38px; height: 38px;
   border: none; border-radius: 8px;
-  background: transparent; color: var(--accent);
-  font-size: 20px; font-weight: 300; line-height: 1;
-  display: grid; place-items: center;
-  padding: 0 0 2px;
+  background: transparent; color: transparent; font-size: 0;
+  padding: 0;
   touch-action: manipulation;
+  --plus-size: 14px; --plus-line: 1.5px;
 }
+.add-btn::before, .add-btn::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  background: var(--accent); border-radius: 1px;
+  transform: translate(-50%, -50%);
+}
+.add-btn::before { width: var(--plus-size); height: var(--plus-line); }
+.add-btn::after { width: var(--plus-line); height: var(--plus-size); }
 .add-btn:hover { background: var(--accent-soft); }
 .add-btn:active { background: var(--accent-soft); transform: scale(0.9); }
-@media (hover: none) { .add-btn { width: 46px; height: 46px; font-size: 24px; } }
+@media (hover: none) { .add-btn { width: 46px; height: 46px; --plus-size: 18px; --plus-line: 2px; } }
 
 /* ================= 동기화 ================= */
 .header-actions { display: flex; gap: 6px; align-items: center; }
