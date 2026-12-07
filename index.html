@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f7f3ea" />
+  <meta name="description" content="오늘의 할 일을, 가장 가까운 곳에. 데일리 메모 & 체크리스트" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DAYNOTE" />
+  <title>DAYNOTE</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <span class="brand-name">DAYNOTE</span>
+        <span class="brand-sub">TODAY'S PLAN</span>
+      </div>
+      <button class="today-btn" id="todayBtn" title="오늘로 이동">오늘</button>
+    </header>
+
+    <!-- Date -->
+    <section class="date-bar">
+      <button class="icon-btn" id="prevDay" title="이전 날짜" aria-label="이전 날짜">‹</button>
+      <button class="date-display" id="dateDisplay" title="달력 열기">
+        <span class="date-main" id="dateMain"></span>
+        <span class="date-sub" id="dateSub"></span>
+      </button>
+      <button class="icon-btn" id="nextDay" title="다음 날짜" aria-label="다음 날짜">›</button>
+    </section>
+
+    <!-- Calendar -->
+    <section class="calendar hidden" id="calendar">
+      <div class="cal-head">
+        <button class="icon-btn small" id="calPrev" aria-label="이전 달">‹</button>
+        <span class="cal-title" id="calTitle"></span>
+        <button class="icon-btn small" id="calNext" aria-label="다음 달">›</button>
+      </div>
+      <div class="cal-grid cal-week">
+        <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+      </div>
+      <div class="cal-grid" id="calDays"></div>
+    </section>
+
+    <!-- Memo -->
+    <section class="card">
+      <h2 class="card-title">Today's Memo</h2>
+      <textarea id="memo" class="memo" rows="4" placeholder="오늘 기억해야 할 내용을 적어보세요."></textarea>
+    </section>
+
+    <!-- Checklist -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">To-do List</h2>
+        <span class="count" id="countText">0/0 완료</span>
+      </div>
+      <div class="progress" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+
+      <ul class="task-list" id="taskList"></ul>
+      <div class="empty hidden" id="emptyText">아직 할 일이 없어요.</div>
+
+      <div class="done-head hidden" id="doneHead">완료한 일</div>
+      <ul class="task-list done" id="doneList"></ul>
+
+      <form class="add-task" id="addForm" autocomplete="off">
+        <span class="plus">+</span>
+        <input type="text" id="newTask" placeholder="새로운 할 일 추가" maxlength="200" />
+      </form>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span>DAYNOTE · 개인 기록</span>
+      <span class="save-status" id="saveStatus">자동 저장</span>
+    </footer>
+    <div class="backup">
+      <button type="button" id="exportBtn">백업 저장</button>
+      <span>·</span>
+      <button type="button" id="importBtn">백업 불러오기</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden />
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
